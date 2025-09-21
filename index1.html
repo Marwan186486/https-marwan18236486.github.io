@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار المفردات (26 كلمة)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #quiz-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+        #question-container {
+            margin-bottom: 20px;
+        }
+        #word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .option {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+        }
+        .option:hover:not(:disabled) {
+            background-color: #e9ecef;
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+        /* اللون الأخضر للإجابة الصحيحة */
+        .option.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        /* اللون الأحمر للإجابة الخاطئة المختارة */
+        .option.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .option:disabled {
+            cursor: not-allowed;
+        }
+        #navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+        .nav-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: #0056b3;
+        }
+        .nav-button:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+        }
+        #progress-container {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1rem;
+            color: #6c757d;
+        }
+        #result-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        #result-container h2 {
+            font-size: 2.2rem;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        #score {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+        #restart-button {
+             background-color: #28a745;
+        }
+        #restart-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <div id="question-container">
+            <p id="word"></p>
+            <div id="options-container"></div>
+        </div>
+        <div id="navigation">
+            <button id="prev-btn" class="nav-button">السابق</button>
+            <div id="progress-container"></div>
+            <button id="next-btn" class="nav-button">التالي</button>
+        </div>
+        <div id="result-container" style="display: none;">
+            <h2>اكتمل الاختبار!</h2>
+            <p id="score"></p>
+            <button id="restart-button" class="nav-button">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {"front":"another","back":"(determiner) one more or an additional thing or person"},
+            {"front":"barbecue","back":"(noun) a way to cook food over open flames or hot coals, often outdoors"},
+            {"front":"book","back":"(verb) to reserve or arrange something for a specific time"},
+            {"front":"busy","back":"(adjective) having a lot to do or occupied with tasks"},
+            {"front":"ceremony","back":"(noun) a formal event with customs and traditions"},
+            {"front":"clarify","back":"(verb) to make something clear"},
+            {"front":"flip chart","back":"(noun) a pad with sheets to display information by flipping them over"},
+            {"front":"fly","back":"(verb) to move through the air, like a bird or airplane"},
+            {"front":"get married","back":"(phrase) to have a wedding and become a married couple"},
+            {"front":"graduation","back":"(noun) a ceremony for completing a course, often with a diploma"},
+            {"front":"layout","back":"(noun) the arrangement or design of something"},
+            {"front":"match","back":"(verb) to go together"},
+            {"front":"maybe","back":"(adverb) possibly or perhaps"},
+            {"front":"noticeboard","back":"(noun) a board to display notices or information"},
+            {"front":"participants","back":"(noun) people taking part in an activity or event"},
+            {"front":"picnic","back":"(noun) an outdoor meal, often in a park"},
+            {"front":"quiz night","back":"(noun) an event where players answer questions to test knowledge"},
+            {"front":"record","back":"(verb) to make an audio or visual capture"},
+            {"front":"rent","back":"(verb) to pay to use something for a specified time"},
+            {"front":"session","back":"(noun) a period of time for a specific activity or purpose"},
+            {"front":"social networking","back":"(noun) using websites or apps to connect and communicate online (e.g., Facebook)"},
+            {"front":"sound","back":"(verb) to make noise or produce an auditory effect"},
+            {"front":"sticky notes","back":"(noun) small adhesive paper pieces for notes or reminders"},
+            {"front":"tournament","back":"(noun) a competition to determine a winner"},
+            {"front":"various","back":"(adjective) different or diverse"},
+            {"front":"wedding","back":"(noun) a ceremony where two people get married and celebrate"}
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let score = 0;
+        const AUTO_NEXT_DELAY = 2000; // 2 seconds delay.
+
+        const wordEl = document.getElementById('word');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressContainer = document.getElementById('progress-container');
+        const resultContainer = document.getElementById('result-container');
+        const scoreEl = document.getElementById('score');
+        const restartBtn = document.getElementById('restart-button');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuestion() {
+            if (window.autoNextTimeout) {
+                clearTimeout(window.autoNextTimeout);
+            }
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            wordEl.textContent = currentQuestion.front;
+            optionsContainer.innerHTML = '';
+
+            const correctAnswer = currentQuestion.back;
+            const wrongAnswers = quizData
+                .filter(item => item.back !== correctAnswer)
+                .map(item => item.back);
+            
+            shuffleArray(wrongAnswers);
+            const options = wrongAnswers.slice(0, 3);
+            options.push(correctAnswer);
+            shuffleArray(options);
+
+            options.forEach(optionText => {
+                const optionElement = document.createElement('button');
+                optionElement.className = 'option';
+                optionElement.textContent = optionText;
+                optionElement.addEventListener('click', () => selectOption(optionElement, optionText, correctAnswer));
+                optionsContainer.appendChild(optionElement);
+            });
+
+            updateNavigation();
+            updateProgress();
+        }
+
+        function selectOption(selectedButton, selectedText, correctText) {
+            userAnswers[currentQuestionIndex] = selectedText;
+            const allOptions = document.querySelectorAll('.option');
+            
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            allOptions.forEach(btn => {
+                if (btn.textContent === correctText) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedText !== correctText) {
+                selectedButton.classList.add('incorrect');
+            } else {
+                score++;
+            }
+            
+            if (AUTO_NEXT_DELAY) {
+                window.autoNextTimeout = setTimeout(handleNext, AUTO_NEXT_DELAY);
+            }
+        }
+
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = (currentQuestionIndex === quizData.length - 1) ? 'إنهاء الاختبار' : 'التالي';
+        }
+
+        function updateProgress() {
+            progressContainer.textContent = `سؤال ${currentQuestionIndex + 1} من ${quizData.length}`;
+        }
+
+        function showResults() {
+            document.getElementById('question-container').style.display = 'none';
+            document.getElementById('navigation').style.display = 'none';
+            resultContainer.style.display = 'block';
+            scoreEl.textContent = `نتيجتك النهائية: ${score} من ${quizData.length}`;
+        }
+        
+        function handleNext() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        nextBtn.addEventListener('click', handleNext);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+        
+        restartBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            score = 0;
+            shuffleArray(quizData);
+            resultContainer.style.display = 'none';
+            document.getElementById('question-container').style.display = 'block';
+            document.getElementById('navigation').style.display = 'flex';
+            loadQuestion();
+        });
+
+        // Initial Load
+        shuffleArray(quizData);
+        loadQuestion();
+    </script>
+
+</body>
+</html>
